@@ -1,4 +1,4 @@
-
+import Link from 'next/link';
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#0a0f1d] text-white font-sans selection:bg-teal-500 selection:text-slate-950">
