@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState , useRef} from "react";
 import Link from "next/link";
 
 type Section = "QA" | "DILR" | "VARC";
@@ -118,7 +118,7 @@ export default function MocksPage() {
   const [marked, setMarked] = useState<Record<number, boolean>>({});
   const [visited, setVisited] = useState<Record<number, boolean>>({ 0: true });
   const [timeLeft, setTimeLeft] = useState(40 * 60); // 40 minutes
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState(false); const [savedToAnalytics, setSavedToAnalytics] = useState(false); const hasSavedRef = useRef(false);
 
   useEffect(() => {
     if (submitted) return;
@@ -133,7 +133,7 @@ export default function MocksPage() {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [submitted]);
+  }, [submitted]); useEffect(() => { if (!submitted || hasSavedRef.current) return; hasSavedRef.current = true; const sectionScore = (sec: Section) => { let score = 0; QUESTIONS.forEach((q, idx) => { if (q.section === sec && answers[idx] !== undefined) { score += answers[idx] === q.correctIndex ? 3 : -1; } }); return Math.max(0, score); }; const correct = QUESTIONS.filter((q, idx) => answers[idx] === q.correctIndex).length; const wrong = QUESTIONS.filter((q, idx) => answers[idx] !== undefined && answers[idx] !== q.correctIndex).length; const acc = correct + wrong > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0; const today = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit" }); try { const raw = localStorage.getItem("catprep_mocks"); const parsed = raw ? JSON.parse(raw) : []; const base = Array.isArray(parsed) ? parsed : []; const nextEntry = { id: Date.now(), name: `CBT Mini ${base.length + 1}`, date: today, qa: sectionScore("QA"), dilr: sectionScore("DILR"), varc: sectionScore("VARC"), accuracy: acc }; localStorage.setItem("catprep_mocks", JSON.stringify([...base, nextEntry])); setSavedToAnalytics(true); } catch {} }, [submitted, answers]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -168,7 +168,7 @@ export default function MocksPage() {
     setMarked({});
     setVisited({ 0: true });
     setTimeLeft(40 * 60);
-    setSubmitted(false);
+    setSubmitted(false); hasSavedRef.current = false; setSavedToAnalytics(false);
   };
 
   const currentQuestion = QUESTIONS[currentIdx];
@@ -204,7 +204,7 @@ export default function MocksPage() {
             <span className="hidden rounded bg-gray-800 px-2 py-0.5 text-xs font-medium text-teal-400 sm:inline">
               CBT Mock
             </span>
-          </Link>
+          </Link> <nav className="hidden md:flex items-center gap-4 text-xs font-medium text-gray-300"><Link href="/courses" className="hover:text-teal-400 transition">Courses</Link><Link href="/study-plan" className="hover:text-teal-400 transition">Study Plan</Link><Link href="/analytics" className="hover:text-teal-400 transition">Analytics</Link><Link href="/modules" className="hover:text-teal-400 transition">Modules</Link></nav>
 
           <div className="flex items-center gap-4">
             <div className="rounded-lg border border-gray-700 bg-[#111522] px-3 py-1.5 text-sm font-mono font-semibold text-teal-300">
@@ -393,7 +393,7 @@ export default function MocksPage() {
               <h1 className="text-2xl font-bold text-white">Mock Scorecard</h1>
               <p className="mt-1 text-sm text-gray-400">
                 Review your performance and detailed explanations below.
-              </p>
+              </p> <div className="mt-3 flex flex-wrap items-center gap-3">{savedToAnalytics && (<span className="rounded-full bg-teal-500/15 px-3 py-1 text-xs font-medium text-teal-400">Saved to Analytics</span>)}<Link href="/analytics" className="rounded-lg bg-teal-500 px-3 py-1.5 text-xs font-semibold text-gray-950 hover:bg-teal-400 transition">View in Analytics →</Link></div>
 
               <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div className="rounded-xl border border-gray-800 bg-[#0b0d14] p-4">
