@@ -144,6 +144,7 @@ export default function AnalyticsPage() {
               Analytics
             </span>
           </Link>
+          <nav className="hidden md:flex items-center gap-4 text-xs font-medium text-gray-300"><Link href="/courses" className="hover:text-teal-400 transition">Courses</Link><Link href="/study-plan" className="hover:text-teal-400 transition">Study Plan</Link><Link href="/modules" className="hover:text-teal-400 transition">Modules</Link></nav>
           <div className="flex items-center gap-3">
             <Link
               href="/mocks"
